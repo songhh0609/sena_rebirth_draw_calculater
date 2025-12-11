@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>세나 리버스 가챠 시뮬레이터</title>
+    <meta name="description" content="세나 리버스 영웅 소환 및 픽업 소환 확률 시뮬레이터">
+    <style>
+        /* ========== CSS Variables & Reset ========== */
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #252540;
+            --bg-hover: #2d2d4a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent-gold: #ffd700;
+            --accent-purple: #a855f7;
+            --accent-blue: #3b82f6;
+            --accent-gray: #6b7280;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-lime: #a3e635;
+            --ruby-color: #e11d48;
+            --border-color: #3d3d5c;
+            --gradient-legend: linear-gradient(135deg, #ffd700, #ff8c00);
+            --gradient-rare: linear-gradient(135deg, #a855f7, #7c3aed);
+            --gradient-advanced: linear-gradient(135deg, #a3e635, #65a30d);
+            --gradient-normal: linear-gradient(135deg, #6b7280, #4b5563);
+            --shadow-glow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ========== Layout ========== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ========== Header ========== */
+        header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--gradient-legend);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ruby-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .ruby-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--ruby-color);
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        }
+
+        .ruby-amount {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--ruby-color);
+        }
+
+        .ruby-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .ruby-btn {
+            background: var(--bg-hover);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .ruby-btn:hover {
+            background: var(--accent-green);
+        }
+
+        /* ========== Mode Tabs ========== */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .mode-tab {
+            padding: 12px 30px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .mode-tab:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+        }
+
+        .mode-tab.active {
+            background: var(--gradient-legend);
+            border-color: var(--accent-gold);
+            color: #000;
+        }
+
+        /* ========== Pity Counter ========== */
+        .pity-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pity-card {
+            background: var(--bg-card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .pity-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .pity-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .pity-value.warning {
+            color: var(--accent-gold);
+        }
+
+        .pity-value.danger {
+            color: var(--accent-red);
+        }
+
+        /* ========== Summon Buttons ========== */
+        .summon-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summon-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .summon-btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summon-btn.single {
+            background: var(--gradient-rare);
+            color: white;
+        }
+
+        .summon-btn.multi {
+            background: var(--gradient-legend);
+            color: #000;
+        }
+
+        .summon-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .summon-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .summon-cost {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 3px;
+        }
+
+        .wishlist-btn {
+            background: var(--bg-card);
+            border: 2px dashed var(--accent-purple);
+            color: var(--accent-purple);
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .wishlist-btn:hover {
+            background: var(--accent-purple);
+            color: white;
+            border-style: solid;
+        }
+
+        .wishlist-status {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .wishlist-status.ready {
+            color: var(--accent-green);
+        }
+
+        /* ========== Results Section ========== */
+        .results-section {
+            margin-bottom: 30px;
+        }
+
+        .results-title {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s;
+            animation: cardReveal 0.5s ease-out forwards;
+            opacity: 0;
+            transform: scale(0.8) rotateY(90deg);
+        }
+
+        @keyframes cardReveal {
+            to {
+                opacity: 1;
+                transform: scale(1) rotateY(0);
+            }
+        }
+
+        .result-card.true-special {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.25), rgba(255, 140, 0, 0.25));
+            border-color: var(--accent-red);
+            border-width: 3px;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+
+        .result-card.fake-special {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.2));
+            border-color: var(--accent-gold);
+            border-width: 2px;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .result-card.rare {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(124, 58, 237, 0.2));
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+        }
+
+        .result-card.advanced {
+            background: linear-gradient(135deg, rgba(163, 230, 53, 0.15), rgba(101, 163, 13, 0.15));
+            border-color: var(--accent-lime);
+        }
+
+        .result-card.normal {
+            border-color: var(--accent-gray);
+        }
+
+        .result-card.pickup {
+            border-color: #ff1493;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.5);
+            animation: cardReveal 0.5s ease-out forwards, pulseGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 20, 147, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 35px rgba(255, 20, 147, 0.8);
+            }
+        }
+
+        .card-rank {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .card-rank.legend {
+            background: var(--gradient-legend);
+            color: #000;
+        }
+
+        .card-rank.rare-rank {
+            background: var(--gradient-rare);
+            color: white;
+        }
+
+        .card-rank.advanced-rank {
+            background: var(--gradient-advanced);
+            color: white;
+        }
+
+        .card-rank.normal-rank {
+            background: var(--gradient-normal);
+            color: white;
+        }
+
+        .card-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            word-break: keep-all;
+        }
+
+        .card-wishlist-badge {
+            font-size: 0.7rem;
+            color: var(--accent-gold);
+            margin-top: 5px;
+        }
+
+        /* ========== Statistics Section ========== */
+        .stats-section {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--accent-gold);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: var(--bg-card);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        /* ========== Modal ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--accent-red);
+        }
+
+        .wishlist-category {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-title {
+            font-weight: 600;
+        }
+
+        .category-count {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .category-count.complete {
+            color: var(--accent-green);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+        }
+
+        .hero-option {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .hero-option:hover {
+            border-color: var(--accent-purple);
+        }
+
+        .hero-option.selected {
+            background: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+
+        .hero-option.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .modal-btn {
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.cancel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .modal-btn.confirm {
+            background: var(--gradient-legend);
+            border: none;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .modal-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ========== Inventory Section ========== */
+        .inventory-section {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .inventory-title {
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+        }
+
+        .inventory-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .inventory-content {
+            display: none;
+        }
+
+        .inventory-content.show {
+            display: block;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .inventory-item {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid var(--border-color);
+        }
+
+        .inventory-item.true-special {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.2));
+            border: 3px solid var(--accent-red);
+        }
+
+        .inventory-item.fake-special {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.2));
+            border: 2px solid var(--accent-gold);
+        }
+
+        .inventory-item.pickup {
+            background: linear-gradient(135deg, rgba(255, 20, 147, 0.2), rgba(255, 105, 180, 0.2));
+            border: 3px solid #ff1493;
+        }
+
+        .inventory-item.rare {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(124, 58, 237, 0.2));
+            border: 2px solid var(--accent-purple);
+        }
+
+        .inventory-item.advanced {
+            background: linear-gradient(135deg, rgba(163, 230, 53, 0.15), rgba(101, 163, 13, 0.15));
+            border: 2px solid var(--accent-lime);
+        }
+
+        .inventory-item.normal {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-gray);
+        }
+
+        .inventory-item .count {
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 600px) {
+            .container {
+                padding: 8px;
+            }
+
+            header {
+                padding: 8px 12px;
+            }
+
+            .header-content {
+                justify-content: space-between;
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+
+            .logo {
+                font-size: 1rem;
+                width: auto;
+            }
+
+            .ruby-display {
+                padding: 6px 10px;
+            }
+
+            .ruby-amount {
+                font-size: 1rem;
+            }
+
+            .ruby-btn {
+                padding: 3px 6px;
+                font-size: 0.75rem;
+            }
+
+            .mode-tabs {
+                margin-bottom: 8px;
+                gap: 6px;
+            }
+
+            .mode-tab {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .pity-section {
+                display: flex;
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+
+            .pity-card {
+                padding: 6px 8px;
+                flex: 1;
+            }
+
+            .pity-label {
+                font-size: 0.65rem;
+                margin-bottom: 2px;
+            }
+
+            .pity-value {
+                font-size: 1rem;
+            }
+
+            .summon-section {
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+
+            .wishlist-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .wishlist-status {
+                font-size: 0.75rem;
+            }
+
+            .summon-buttons {
+                gap: 8px;
+            }
+
+            .summon-btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+
+            .summon-cost {
+                font-size: 0.7rem;
+            }
+
+            .results-section {
+                margin-bottom: 10px;
+            }
+
+            .results-title {
+                font-size: 0.9rem;
+                margin-bottom: 8px;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+            }
+
+            .result-card {
+                padding: 6px 4px;
+                border-radius: 6px;
+            }
+
+            .card-rank {
+                font-size: 0.55rem;
+                padding: 2px 4px;
+                margin-bottom: 3px;
+            }
+
+            .card-name {
+                font-size: 0.65rem;
+            }
+
+            .card-wishlist-badge {
+                font-size: 0.5rem;
+                margin-top: 2px;
+            }
+
+            .stats-section {
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+
+            .stats-title {
+                font-size: 0.9rem;
+                margin-bottom: 8px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+
+            .stat-item {
+                padding: 6px;
+            }
+
+            .stat-label {
+                font-size: 0.65rem;
+            }
+
+            .stat-value {
+                font-size: 0.9rem;
+            }
+
+            .inventory-section {
+                padding: 10px;
+            }
+
+            .inventory-title {
+                font-size: 0.9rem;
+            }
+
+            .hero-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+            }
+
+            .hero-option {
+                padding: 5px;
+                font-size: 0.7rem;
+            }
+        }
+
+        /* ========== Scrollbar ========== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-hover);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-purple);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">세나 리버스 가챠 시뮬레이터</div>
+            <div class="ruby-display">
+                <div class="ruby-icon"></div>
+                <span class="ruby-amount" id="rubyAmount">10,000</span>
+                <div class="ruby-controls">
+                    <button class="ruby-btn" onclick="user.addRubies(100)">+100</button>
+                    <button class="ruby-btn" onclick="user.addRubies(1000)">+1천</button>
+                    <button class="ruby-btn" onclick="user.addRubies(10000)">+1만</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="hero" onclick="switchMode('hero')">영웅 소환</button>
+            <button class="mode-tab" data-mode="pickup" onclick="switchMode('pickup')">픽업 소환</button>
+        </div>
+
+        <!-- Pity Counter -->
+        <div class="pity-section">
+            <div class="pity-card">
+                <div class="pity-label">현재 카운터</div>
+                <div class="pity-value" id="currentPity">0</div>
+            </div>
+            <div class="pity-card">
+                <div class="pity-label">100회 천장까지</div>
+                <div class="pity-value" id="toSoftPity">100</div>
+            </div>
+            <div class="pity-card">
+                <div class="pity-label">200회 천장까지</div>
+                <div class="pity-value" id="toHardPity">200</div>
+            </div>
+        </div>
+
+        <!-- Summon Section -->
+        <div class="summon-section">
+            <div id="heroSummonControls">
+                <button class="wishlist-btn" onclick="openWishlistModal()">⭐ 위시리스트 설정</button>
+                <div class="wishlist-status" id="wishlistStatus">위시리스트를 설정해주세요</div>
+            </div>
+            <div class="summon-buttons">
+                <button class="summon-btn single" id="singlePullBtn" onclick="performPull(1)">
+                    1회 소환
+                    <span class="summon-cost">💎 100 루비</span>
+                </button>
+                <button class="summon-btn multi" id="multiPullBtn" onclick="performPull(10)">
+                    10회 소환
+                    <span class="summon-cost">💎 1,000 루비</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <h2 class="results-title" id="resultsTitle">소환 결과가 여기에 표시됩니다</h2>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-section">
+            <h3 class="stats-title">📊 소환 통계</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">총 소환 횟수</div>
+                    <div class="stat-value" id="totalPulls">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">찐스 획득</div>
+                    <div class="stat-value" id="trueSpecialCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">짭스 획득</div>
+                    <div class="stat-value" id="fakeSpecialCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">희귀 획득</div>
+                    <div class="stat-value" id="rareCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">사용 루비</div>
+                    <div class="stat-value" id="spentRubies">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">레전드 확률</div>
+                    <div class="stat-value" id="legendRate">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Section -->
+        <div class="inventory-section">
+            <div class="inventory-header">
+                <h3 class="inventory-title">📦 인벤토리</h3>
+                <div style="display: flex; gap: 8px;">
+                    <button class="inventory-toggle" onclick="resetInventory()">🔄 초기화</button>
+                    <button class="inventory-toggle" onclick="toggleInventory()">보기/숨기기</button>
+                </div>
+            </div>
+            <div class="inventory-content" id="inventoryContent">
+                <div class="inventory-grid" id="inventoryGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wishlist Modal -->
+    <div class="modal-overlay" id="wishlistModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">⭐ 위시리스트 설정</h2>
+                <button class="modal-close" onclick="closeWishlistModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- True Special Selection -->
+                <div class="wishlist-category">
+                    <div class="category-header">
+                        <span class="category-title">🌟 찐스 (True Special) 선택</span>
+                        <span class="category-count" id="trueCount">0 / 2</span>
+                    </div>
+                    <div class="hero-grid" id="trueSpecialGrid"></div>
+                </div>
+
+                <!-- Fake Special Selection -->
+                <div class="wishlist-category">
+                    <div class="category-header">
+                        <span class="category-title">⭐ 짭스 (Fake Special) 선택</span>
+                        <span class="category-count" id="fakeCount">0 / 3</span>
+                    </div>
+                    <div class="hero-grid" id="fakeSpecialGrid"></div>
+                </div>
+
+                <!-- Rare Selection -->
+                <div class="wishlist-category">
+                    <div class="category-header">
+                        <span class="category-title">💜 희귀 (Rare) 선택</span>
+                        <span class="category-count" id="rareCountModal">0 / 4</span>
+                    </div>
+                    <div class="hero-grid" id="rareGrid"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closeWishlistModal()">취소</button>
+                <button class="modal-btn confirm" id="confirmWishlist" onclick="confirmWishlist()" disabled>확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONSTANTS ==========
+        const TRUE_SPECIAL = ['트루드', '라이언', '엘리시아', '키리엘', '카일', '아킬라', '카구라', '클라한', '오를리', '비스킷', '플라튼', '콜트', '린', '카르마', '멜키르', '연희', '태오', '바네사', '스파이크', '제이브', '레이첼', '아일린', '델론즈', '크리스', '루디', '실베스타', '에이스'];
+        const FAKE_SPECIAL = ['아멜리아', '미호', '데이지', '타카', '파스칼', '아라곤', '엘리스', '발리스타', '챈슬러', '룩', '지크', '세인', '에스파다', '니아', '루리', '벨리카', '리나', '비담', '유신', '녹스'];
+        const RARE = ['레이', '진', '캐티', '블랙로즈', '아수라', '노호', '클로에', '메이', '세라', '제인', '유이', '실비아', '루시', '빅토리아', '카론', '조커', '카린', '에반', '쥬피', '스니퍼', '소이', '풍연', '헤브니아', '헬레니아', '아리엘', '리', '사라', '라니아', '클레오', '베인', '레오', '유리', '라쿤', '호킨'];
+        const PICKUP = ['프레이야'];
+        const ADVANCED = Array.from({ length: 33 }, (_, i) => `고급 영웅 ${i + 1}`);
+        const NORMAL = Array.from({ length: 12 }, (_, i) => `일반 영웅 ${i + 1}`);
+
+        // ========== USER CLASS ==========
+        class User {
+            constructor() {
+                this.rubies = 10000;
+                this.inventory = {};
+                this.stats = {
+                    totalPulls: 0,
+                    trueSpecial: 0,
+                    fakeSpecial: 0,
+                    rare: 0,
+                    advanced: 0,
+                    normal: 0,
+                    spentRubies: 0
+                };
+            }
+
+            addRubies(amount) {
+                this.rubies += amount;
+                this.updateDisplay();
+            }
+
+            spendRubies(amount) {
+                if (this.rubies >= amount) {
+                    this.rubies -= amount;
+                    this.stats.spentRubies += amount;
+                    this.updateDisplay();
+                    return true;
+                }
+                return false;
+            }
+
+            addHero(hero, rank) {
+                if (!this.inventory[hero]) {
+                    this.inventory[hero] = { count: 0, rank: rank };
+                }
+                this.inventory[hero].count++;
+                this.stats.totalPulls++;
+
+                // Update rank counts
+                if (TRUE_SPECIAL.includes(hero) || hero === PICKUP[0]) {
+                    this.stats.trueSpecial++;
+                } else if (FAKE_SPECIAL.includes(hero)) {
+                    this.stats.fakeSpecial++;
+                } else if (RARE.includes(hero)) {
+                    this.stats.rare++;
+                } else if (ADVANCED.includes(hero)) {
+                    this.stats.advanced++;
+                } else {
+                    this.stats.normal++;
+                }
+            }
+
+            updateDisplay() {
+                document.getElementById('rubyAmount').textContent = this.rubies.toLocaleString();
+                document.getElementById('totalPulls').textContent = this.stats.totalPulls;
+                document.getElementById('trueSpecialCount').textContent = this.stats.trueSpecial;
+                document.getElementById('fakeSpecialCount').textContent = this.stats.fakeSpecial;
+                document.getElementById('rareCount').textContent = this.stats.rare;
+                document.getElementById('spentRubies').textContent = this.stats.spentRubies.toLocaleString();
+
+                const legendCount = this.stats.trueSpecial + this.stats.fakeSpecial;
+                const legendRate = this.stats.totalPulls > 0 ? ((legendCount / this.stats.totalPulls) * 100).toFixed(2) : 0;
+                document.getElementById('legendRate').textContent = legendRate + '%';
+            }
+        }
+
+        // ========== SUMMON SYSTEM CLASS ==========
+        class SummonSystem {
+            constructor() {
+                this.heroPity = 0;
+                this.pickupPity = 0;
+                this.currentMode = 'hero';
+                this.wishList = {
+                    trueSpecial: [],
+                    fakeSpecial: [],
+                    rare: []
+                };
+                this.tempWishList = {
+                    trueSpecial: [],
+                    fakeSpecial: [],
+                    rare: []
+                };
+            }
+
+            isWishListComplete() {
+                return this.wishList.trueSpecial.length === 2 &&
+                    this.wishList.fakeSpecial.length === 3 &&
+                    this.wishList.rare.length === 4;
+            }
+
+            getCurrentPity() {
+                return this.currentMode === 'hero' ? this.heroPity : this.pickupPity;
+            }
+
+            setCurrentPity(value) {
+                if (this.currentMode === 'hero') {
+                    this.heroPity = value;
+                } else {
+                    this.pickupPity = value;
+                }
+            }
+
+            // Determine if a hero is a "target" for pity reset
+            isTargetHero(hero) {
+                if (this.currentMode === 'hero') {
+                    return this.wishList.trueSpecial.includes(hero) ||
+                        this.wishList.fakeSpecial.includes(hero);
+                } else {
+                    return hero === PICKUP[0];
+                }
+            }
+
+            // Check if hero is legend (True Special or Fake Special)
+            isLegend(hero) {
+                return TRUE_SPECIAL.includes(hero) || FAKE_SPECIAL.includes(hero) || hero === PICKUP[0];
+            }
+
+            // Main pull logic
+            pull() {
+                const pity = this.getCurrentPity();
+                let hero, rank;
+
+                if (pity === 99) {
+                    // 100th pull: Soft ceiling (guaranteed Legend)
+                    [hero, rank] = this.pullSoftCeiling();
+                } else if (pity === 199) {
+                    // 200th pull: Hard ceiling (guaranteed Target)
+                    [hero, rank] = this.pullHardCeiling();
+                } else {
+                    // Normal pull
+                    [hero, rank] = this.pullNormal();
+                }
+
+                // Handle pity logic after pull
+                this.handlePityAfterPull(hero);
+
+                return { hero, rank };
+            }
+
+            pullNormal() {
+                const rand = Math.random() * 100;
+
+                if (this.currentMode === 'hero') {
+                    return this.pullHeroSummonNormal(rand);
+                } else {
+                    return this.pullPickupSummonNormal(rand);
+                }
+            }
+
+            pullHeroSummonNormal(rand) {
+                // Legend: 1% total
+                if (rand < 1) {
+                    return this.selectHeroSummonLegend();
+                }
+                // Rare: 14% total
+                else if (rand < 15) {
+                    return this.selectHeroSummonRare();
+                }
+                // Advanced: 40% total
+                else if (rand < 55) {
+                    const hero = ADVANCED[Math.floor(Math.random() * ADVANCED.length)];
+                    return [hero, '고급'];
+                }
+                // Normal: 45% total
+                else {
+                    const hero = NORMAL[Math.floor(Math.random() * NORMAL.length)];
+                    return [hero, '일반'];
+                }
+            }
+
+            selectHeroSummonLegend() {
+                // Within 1% Legend pool:
+                // Wish List True (2): 0.1% each = 0.2% total
+                // Wish List Fake (3): 0.1% each = 0.3% total
+                // Remaining True (25): 0.008% each = 0.2% total
+                // Remaining Fake (17): 0.01765% each = 0.3% total
+                const rand = Math.random() * 1;
+
+                const wishTrueWeight = 0.1 * this.wishList.trueSpecial.length; // 0.2
+                const wishFakeWeight = 0.1 * this.wishList.fakeSpecial.length; // 0.3
+                const remainingTrue = TRUE_SPECIAL.filter(h => !this.wishList.trueSpecial.includes(h));
+                const remainingFake = FAKE_SPECIAL.filter(h => !this.wishList.fakeSpecial.includes(h));
+                const remTrueWeight = 0.008 * remainingTrue.length; // ~0.2
+                const remFakeWeight = 0.01765 * remainingFake.length; // ~0.3
+
+                let cumulative = 0;
+
+                // Wish True Special
+                cumulative += wishTrueWeight;
+                if (rand < cumulative) {
+                    const hero = this.wishList.trueSpecial[Math.floor(Math.random() * this.wishList.trueSpecial.length)];
+                    return [hero, '찐스'];
+                }
+
+                // Wish Fake Special
+                cumulative += wishFakeWeight;
+                if (rand < cumulative) {
+                    const hero = this.wishList.fakeSpecial[Math.floor(Math.random() * this.wishList.fakeSpecial.length)];
+                    return [hero, '짭스'];
+                }
+
+                // Remaining True Special
+                cumulative += remTrueWeight;
+                if (rand < cumulative) {
+                    const hero = remainingTrue[Math.floor(Math.random() * remainingTrue.length)];
+                    return [hero, '찐스'];
+                }
+
+                // Remaining Fake Special
+                const hero = remainingFake[Math.floor(Math.random() * remainingFake.length)];
+                return [hero, '짭스'];
+            }
+
+            selectHeroSummonRare() {
+                // Wish List Rare (4): 1.75% each = 7% total
+                // Remaining Rare (30): 0.2333% each = 7% total
+                const wishRareWeight = 1.75 * this.wishList.rare.length; // 7
+                const remainingRare = RARE.filter(h => !this.wishList.rare.includes(h));
+                const remRareWeight = 0.2333 * remainingRare.length; // ~7
+                const totalWeight = wishRareWeight + remRareWeight;
+
+                const rand = Math.random() * totalWeight;
+
+                if (rand < wishRareWeight) {
+                    const hero = this.wishList.rare[Math.floor(Math.random() * this.wishList.rare.length)];
+                    return [hero, '희귀'];
+                } else {
+                    const hero = remainingRare[Math.floor(Math.random() * remainingRare.length)];
+                    return [hero, '희귀'];
+                }
+            }
+
+            pullPickupSummonNormal(rand) {
+                // Legend: 1% total
+                if (rand < 1) {
+                    return this.selectPickupSummonLegend();
+                }
+                // Rare: 14% total (same as Hero Summon but no wish list)
+                else if (rand < 15) {
+                    const hero = RARE[Math.floor(Math.random() * RARE.length)];
+                    return [hero, '희귀'];
+                }
+                // Advanced: 40%
+                else if (rand < 55) {
+                    const hero = ADVANCED[Math.floor(Math.random() * ADVANCED.length)];
+                    return [hero, '고급'];
+                }
+                // Normal: 45%
+                else {
+                    const hero = NORMAL[Math.floor(Math.random() * NORMAL.length)];
+                    return [hero, '일반'];
+                }
+            }
+
+            selectPickupSummonLegend() {
+                // Pickup: 0.5%
+                // All True Specials (27): 0.007407% each = 0.2%
+                // All Fake Specials (20): 0.015% each = 0.3%
+                const rand = Math.random() * 1;
+
+                // Pickup
+                if (rand < 0.5) {
+                    return [PICKUP[0], '픽업'];
+                }
+                // True Special
+                else if (rand < 0.7) {
+                    const hero = TRUE_SPECIAL[Math.floor(Math.random() * TRUE_SPECIAL.length)];
+                    return [hero, '찐스'];
+                }
+                // Fake Special
+                else {
+                    const hero = FAKE_SPECIAL[Math.floor(Math.random() * FAKE_SPECIAL.length)];
+                    return [hero, '짭스'];
+                }
+            }
+
+            pullSoftCeiling() {
+                // 100th pull: Guaranteed Legend
+                if (this.currentMode === 'hero') {
+                    // Weight proportional to base Legend rates
+                    return this.selectHeroSummonLegend();
+                } else {
+                    // Pickup Soft Ceiling: 50% Pickup, 20% True, 30% Fake
+                    const rand = Math.random() * 100;
+                    if (rand < 50) {
+                        return [PICKUP[0], '픽업'];
+                    } else if (rand < 70) {
+                        const hero = TRUE_SPECIAL[Math.floor(Math.random() * TRUE_SPECIAL.length)];
+                        return [hero, '찐스'];
+                    } else {
+                        const hero = FAKE_SPECIAL[Math.floor(Math.random() * FAKE_SPECIAL.length)];
+                        return [hero, '짭스'];
+                    }
+                }
+            }
+
+            pullHardCeiling() {
+                // 200th pull: Guaranteed Target
+                if (this.currentMode === 'hero') {
+                    // 20% for each of the 5 wish list legends
+                    const wishListLegends = [...this.wishList.trueSpecial, ...this.wishList.fakeSpecial];
+                    const hero = wishListLegends[Math.floor(Math.random() * wishListLegends.length)];
+                    const rank = this.wishList.trueSpecial.includes(hero) ? '찐스' : '짭스';
+                    return [hero, rank];
+                } else {
+                    // 100% Pickup
+                    return [PICKUP[0], '픽업'];
+                }
+            }
+
+            handlePityAfterPull(hero) {
+                const isTarget = this.isTargetHero(hero);
+                const isLegend = this.isLegend(hero);
+                const currentPity = this.getCurrentPity();
+
+                if (isTarget) {
+                    // Target obtained: Reset to 0
+                    this.setCurrentPity(0);
+                } else if (isLegend && currentPity < 100 && currentPity !== 99) {
+                    // Non-target Legend before 100: Jump to 100
+                    this.setCurrentPity(100);
+                } else {
+                    // Otherwise: Increment by 1
+                    this.setCurrentPity(currentPity + 1);
+                }
+            }
+
+            updatePityDisplay() {
+                const pity = this.getCurrentPity();
+                document.getElementById('currentPity').textContent = pity;
+
+                const toSoft = Math.max(0, 100 - pity);
+                const toHard = Math.max(0, 200 - pity);
+
+                document.getElementById('toSoftPity').textContent = toSoft;
+                document.getElementById('toHardPity').textContent = toHard;
+
+                // Add warning colors
+                const softEl = document.getElementById('toSoftPity');
+                const hardEl = document.getElementById('toHardPity');
+
+                softEl.className = 'pity-value' + (toSoft <= 10 ? ' warning' : '');
+                hardEl.className = 'pity-value' + (toHard <= 20 ? ' danger' : '');
+            }
+        }
+
+        // ========== GLOBAL INSTANCES ==========
+        const user = new User();
+        const summonSystem = new SummonSystem();
+
+        // ========== UI FUNCTIONS ==========
+        function switchMode(mode) {
+            summonSystem.currentMode = mode;
+
+            // Update tab UI
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === mode);
+            });
+
+            // Show/hide wishlist controls
+            const heroControls = document.getElementById('heroSummonControls');
+            heroControls.style.display = mode === 'hero' ? 'block' : 'none';
+
+            // Update pity display
+            summonSystem.updatePityDisplay();
+
+            // Update button states
+            updateButtonStates();
+        }
+
+        function updateButtonStates() {
+            const canPull = summonSystem.currentMode === 'pickup' || summonSystem.isWishListComplete();
+            const singleBtn = document.getElementById('singlePullBtn');
+            const multiBtn = document.getElementById('multiPullBtn');
+
+            singleBtn.disabled = !canPull || user.rubies < 100;
+            multiBtn.disabled = !canPull || user.rubies < 1000;
+        }
+
+        function openWishlistModal() {
+            // Reset temp wishlist
+            summonSystem.tempWishList = {
+                trueSpecial: [...summonSystem.wishList.trueSpecial],
+                fakeSpecial: [...summonSystem.wishList.fakeSpecial],
+                rare: [...summonSystem.wishList.rare]
+            };
+
+            // Render hero grids
+            renderHeroGrid('trueSpecialGrid', TRUE_SPECIAL, 'trueSpecial', 2);
+            renderHeroGrid('fakeSpecialGrid', FAKE_SPECIAL, 'fakeSpecial', 3);
+            renderHeroGrid('rareGrid', RARE, 'rare', 4);
+
+            updateWishlistCounts();
+
+            document.getElementById('wishlistModal').classList.add('active');
+        }
+
+        function closeWishlistModal() {
+            document.getElementById('wishlistModal').classList.remove('active');
+        }
+
+        function renderHeroGrid(gridId, heroes, category, maxCount) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = '';
+
+            heroes.forEach(hero => {
+                const div = document.createElement('div');
+                div.className = 'hero-option';
+                div.textContent = hero;
+
+                if (summonSystem.tempWishList[category].includes(hero)) {
+                    div.classList.add('selected');
+                }
+
+                div.onclick = () => toggleHeroSelection(hero, category, maxCount, div);
+                grid.appendChild(div);
+            });
+        }
+
+        function toggleHeroSelection(hero, category, maxCount, element) {
+            const list = summonSystem.tempWishList[category];
+            const index = list.indexOf(hero);
+
+            if (index > -1) {
+                // Remove from list
+                list.splice(index, 1);
+                element.classList.remove('selected');
+            } else if (list.length < maxCount) {
+                // Add to list
+                list.push(hero);
+                element.classList.add('selected');
+            }
+
+            updateWishlistCounts();
+        }
+
+        function updateWishlistCounts() {
+            const trueCount = summonSystem.tempWishList.trueSpecial.length;
+            const fakeCount = summonSystem.tempWishList.fakeSpecial.length;
+            const rareCount = summonSystem.tempWishList.rare.length;
+
+            const trueEl = document.getElementById('trueCount');
+            const fakeEl = document.getElementById('fakeCount');
+            const rareEl = document.getElementById('rareCountModal');
+
+            trueEl.textContent = `${trueCount} / 2`;
+            fakeEl.textContent = `${fakeCount} / 3`;
+            rareEl.textContent = `${rareCount} / 4`;
+
+            trueEl.className = 'category-count' + (trueCount === 2 ? ' complete' : '');
+            fakeEl.className = 'category-count' + (fakeCount === 3 ? ' complete' : '');
+            rareEl.className = 'category-count' + (rareCount === 4 ? ' complete' : '');
+
+            // Enable/disable confirm button
+            const confirmBtn = document.getElementById('confirmWishlist');
+            confirmBtn.disabled = !(trueCount === 2 && fakeCount === 3 && rareCount === 4);
+        }
+
+        function confirmWishlist() {
+            summonSystem.wishList = {
+                trueSpecial: [...summonSystem.tempWishList.trueSpecial],
+                fakeSpecial: [...summonSystem.tempWishList.fakeSpecial],
+                rare: [...summonSystem.tempWishList.rare]
+            };
+
+            // Update status display
+            const statusEl = document.getElementById('wishlistStatus');
+            statusEl.textContent = '✅ 위시리스트 설정 완료!';
+            statusEl.classList.add('ready');
+
+            closeWishlistModal();
+            updateButtonStates();
+        }
+
+        function performPull(count) {
+            const cost = count * 100;
+
+            if (!user.spendRubies(cost)) {
+                alert('루비가 부족합니다!');
+                return;
+            }
+
+            const results = [];
+            for (let i = 0; i < count; i++) {
+                const result = summonSystem.pull();
+                results.push(result);
+                user.addHero(result.hero, result.rank);
+            }
+
+            displayResults(results);
+            summonSystem.updatePityDisplay();
+            user.updateDisplay();
+            updateInventoryDisplay();
+            updateButtonStates();
+        }
+
+        function displayResults(results) {
+            const grid = document.getElementById('resultsGrid');
+            const title = document.getElementById('resultsTitle');
+
+            grid.innerHTML = '';
+            title.textContent = `소환 결과 (${results.length}회)`;
+
+            results.forEach((result, index) => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+
+                // Determine card class and rank badge
+                let cardClass = '';
+                let rankClass = '';
+                let rankText = result.rank;
+
+                if (result.hero === PICKUP[0]) {
+                    cardClass = 'pickup';
+                    rankClass = 'legend';
+                } else if (TRUE_SPECIAL.includes(result.hero)) {
+                    cardClass = 'true-special';
+                    rankClass = 'legend';
+                } else if (FAKE_SPECIAL.includes(result.hero)) {
+                    cardClass = 'fake-special';
+                    rankClass = 'legend';
+                } else if (RARE.includes(result.hero)) {
+                    cardClass = 'rare';
+                    rankClass = 'rare-rank';
+                } else if (ADVANCED.includes(result.hero)) {
+                    cardClass = 'advanced';
+                    rankClass = 'advanced-rank';
+                } else {
+                    cardClass = 'normal';
+                    rankClass = 'normal-rank';
+                }
+
+                card.classList.add(cardClass);
+
+                // Check if it's a wishlist hero
+                const isWish = summonSystem.wishList.trueSpecial.includes(result.hero) ||
+                    summonSystem.wishList.fakeSpecial.includes(result.hero) ||
+                    summonSystem.wishList.rare.includes(result.hero);
+
+                card.innerHTML = `
+                    <span class="card-rank ${rankClass}">${rankText}</span>
+                    <div class="card-name">${result.hero}</div>
+                    ${isWish ? '<div class="card-wishlist-badge">⭐ 위시리스트</div>' : ''}
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleInventory() {
+            const content = document.getElementById('inventoryContent');
+            content.classList.toggle('show');
+        }
+
+        function updateInventoryDisplay() {
+            const grid = document.getElementById('inventoryGrid');
+            grid.innerHTML = '';
+
+            // Sort inventory by rank priority
+            const sortedHeroes = Object.entries(user.inventory).sort((a, b) => {
+                const rankOrder = { '픽업': 0, '찐스': 1, '짭스': 2, '희귀': 3, '고급': 4, '일반': 5 };
+                return rankOrder[a[1].rank] - rankOrder[b[1].rank];
+            });
+
+            sortedHeroes.forEach(([hero, data]) => {
+                const item = document.createElement('div');
+
+                // Determine CSS class based on rank
+                let itemClass = 'inventory-item';
+                if (hero === PICKUP[0]) {
+                    itemClass += ' pickup';
+                } else if (TRUE_SPECIAL.includes(hero)) {
+                    itemClass += ' true-special';
+                } else if (FAKE_SPECIAL.includes(hero)) {
+                    itemClass += ' fake-special';
+                } else if (RARE.includes(hero)) {
+                    itemClass += ' rare';
+                } else if (ADVANCED.includes(hero)) {
+                    itemClass += ' advanced';
+                } else {
+                    itemClass += ' normal';
+                }
+
+                item.className = itemClass;
+                item.innerHTML = `
+                    <div class="card-name">${hero}</div>
+                    <div class="count">x${data.count}</div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function resetInventory() {
+            if (!confirm('인벤토리와 통계를 모두 초기화하시겠습니까?')) {
+                return;
+            }
+
+            // Reset user inventory and stats
+            user.inventory = {};
+            user.stats = {
+                totalPulls: 0,
+                trueSpecial: 0,
+                fakeSpecial: 0,
+                rare: 0,
+                advanced: 0,
+                normal: 0,
+                spentRubies: 0
+            };
+
+            // Reset pity counters
+            summonSystem.heroPity = 0;
+            summonSystem.pickupPity = 0;
+
+            // Update displays
+            user.updateDisplay();
+            summonSystem.updatePityDisplay();
+            updateInventoryDisplay();
+
+            // Clear results
+            document.getElementById('resultsGrid').innerHTML = '';
+            document.getElementById('resultsTitle').textContent = '소환 결과가 여기에 표시됩니다';
+        }
+
+        // ========== TEST FUNCTIONS (for developer console) ==========
+        function testProbabilities(runs = 1000) {
+            const results = { legend: 0, rare: 0, advanced: 0, normal: 0 };
+            const testSystem = new SummonSystem();
+            testSystem.wishList = {
+                trueSpecial: ['트루드', '라이언'],
+                fakeSpecial: ['아멜리아', '미호', '데이지'],
+                rare: ['레이', '진', '캐티', '블랙로즈']
+            };
+
+            for (let i = 0; i < runs; i++) {
+                testSystem.heroPity = 0; // Reset pity for each test
+                const result = testSystem.pull();
+                if (TRUE_SPECIAL.includes(result.hero) || FAKE_SPECIAL.includes(result.hero)) {
+                    results.legend++;
+                } else if (RARE.includes(result.hero)) {
+                    results.rare++;
+                } else if (ADVANCED.includes(result.hero)) {
+                    results.advanced++;
+                } else {
+                    results.normal++;
+                }
+            }
+
+            console.log(`=== ${runs}회 시뮬레이션 결과 ===`);
+            console.log(`레전드: ${results.legend} (${(results.legend / runs * 100).toFixed(2)}%)`);
+            console.log(`희귀: ${results.rare} (${(results.rare / runs * 100).toFixed(2)}%)`);
+            console.log(`고급: ${results.advanced} (${(results.advanced / runs * 100).toFixed(2)}%)`);
+            console.log(`일반: ${results.normal} (${(results.normal / runs * 100).toFixed(2)}%)`);
+            return results;
+        }
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            user.updateDisplay();
+            summonSystem.updatePityDisplay();
+            updateButtonStates();
+        });
+    </script>
+</body>
+
+</html>
